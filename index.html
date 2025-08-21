@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>APR Guardian</title>
+    <link rel="icon" type="image/png" href="/public/favicon.png" />
+  </head>
+  <body>
+    <script>
+      // Surface any top-level errors early so a blank screen can be diagnosed.
+      function showPageError(msg) {
+        try {
+          document.body.innerHTML = '<div style="padding:24px;font-family:system-ui,Segoe UI,Roboto,Helvetica,Arial;">'
+            + '<h2 style="color:#b91c1c">Application error</h2>'
+            + '<pre style="white-space:pre-wrap;color:#111;background:#fff;border-radius:6px;padding:12px;border:1px solid #eee;">'+
+            msg + '</pre></div>';
+        } catch (e) {
+          console.error('Failed to render page error', e, msg);
+        }
+      }
+
+      window.addEventListener('error', function (ev) {
+        const msg = (ev && ev.error && ev.error.stack) ? ev.error.stack : (ev && ev.message) || String(ev);
+        console.error('Captured error:', ev, msg);
+        showPageError(msg);
+      });
+
+      window.addEventListener('unhandledrejection', function (ev) {
+        const msg = (ev && ev.reason && ev.reason.stack) ? ev.reason.stack : JSON.stringify(ev.reason || ev);
+        console.error('Unhandled rejection:', ev, msg);
+        showPageError(msg);
+      });
+    </script>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
